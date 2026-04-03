@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "web-app-dev-starter",
+  "name": "wad-spring26-team-tech-warriors",
   "compatibility_date": "2026-04-03",
   "assets": {
     "directory": "dist"
