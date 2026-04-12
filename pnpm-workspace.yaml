@@ -6,7 +6,8 @@
 # during install. The settings below add additional layers of
 # protection. See: https://pnpm.io/settings
 # ──────────────────────────────────────────────────────────────
-
+packages:
+  - "."
 # Which packages are allowed to run build scripts during install.
 # By default pnpm blocks ALL lifecycle scripts. Only packages
 # listed here with `true` will have their scripts executed.
