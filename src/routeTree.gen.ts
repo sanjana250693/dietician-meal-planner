@@ -10,33 +10,130 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as NewPatientIndexRouteImport } from './routes/new-patient/index'
+import { Route as MealPlannerIndexRouteImport } from './routes/meal-planner/index'
+import { Route as NewPatientCreatePatientRouteImport } from './routes/new-patient/create-patient'
+import { Route as MealPlannerTestRouteImport } from './routes/meal-planner/test'
+import { Route as LearnSanjanaMealPlannerRouteImport } from './routes/learn/sanjana/mealPlanner'
+import { Route as LearnPriyaButtonActionIndexRouteImport } from './routes/learn/priya/button-action/index'
+import { Route as LearnPrimaButtonActionIndexRouteImport } from './routes/learn/prima/button-action/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewPatientIndexRoute = NewPatientIndexRouteImport.update({
+  id: '/new-patient/',
+  path: '/new-patient/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MealPlannerIndexRoute = MealPlannerIndexRouteImport.update({
+  id: '/meal-planner/',
+  path: '/meal-planner/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewPatientCreatePatientRoute = NewPatientCreatePatientRouteImport.update({
+  id: '/new-patient/create-patient',
+  path: '/new-patient/create-patient',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MealPlannerTestRoute = MealPlannerTestRouteImport.update({
+  id: '/meal-planner/test',
+  path: '/meal-planner/test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnSanjanaMealPlannerRoute = LearnSanjanaMealPlannerRouteImport.update({
+  id: '/learn/sanjana/mealPlanner',
+  path: '/learn/sanjana/mealPlanner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnPriyaButtonActionIndexRoute =
+  LearnPriyaButtonActionIndexRouteImport.update({
+    id: '/learn/priya/button-action/',
+    path: '/learn/priya/button-action/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LearnPrimaButtonActionIndexRoute =
+  LearnPrimaButtonActionIndexRouteImport.update({
+    id: '/learn/prima/button-action/',
+    path: '/learn/prima/button-action/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/meal-planner/test': typeof MealPlannerTestRoute
+  '/new-patient/create-patient': typeof NewPatientCreatePatientRoute
+  '/meal-planner/': typeof MealPlannerIndexRoute
+  '/new-patient/': typeof NewPatientIndexRoute
+  '/learn/sanjana/mealPlanner': typeof LearnSanjanaMealPlannerRoute
+  '/learn/prima/button-action/': typeof LearnPrimaButtonActionIndexRoute
+  '/learn/priya/button-action/': typeof LearnPriyaButtonActionIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/meal-planner/test': typeof MealPlannerTestRoute
+  '/new-patient/create-patient': typeof NewPatientCreatePatientRoute
+  '/meal-planner': typeof MealPlannerIndexRoute
+  '/new-patient': typeof NewPatientIndexRoute
+  '/learn/sanjana/mealPlanner': typeof LearnSanjanaMealPlannerRoute
+  '/learn/prima/button-action': typeof LearnPrimaButtonActionIndexRoute
+  '/learn/priya/button-action': typeof LearnPriyaButtonActionIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/meal-planner/test': typeof MealPlannerTestRoute
+  '/new-patient/create-patient': typeof NewPatientCreatePatientRoute
+  '/meal-planner/': typeof MealPlannerIndexRoute
+  '/new-patient/': typeof NewPatientIndexRoute
+  '/learn/sanjana/mealPlanner': typeof LearnSanjanaMealPlannerRoute
+  '/learn/prima/button-action/': typeof LearnPrimaButtonActionIndexRoute
+  '/learn/priya/button-action/': typeof LearnPriyaButtonActionIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/meal-planner/test'
+    | '/new-patient/create-patient'
+    | '/meal-planner/'
+    | '/new-patient/'
+    | '/learn/sanjana/mealPlanner'
+    | '/learn/prima/button-action/'
+    | '/learn/priya/button-action/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/meal-planner/test'
+    | '/new-patient/create-patient'
+    | '/meal-planner'
+    | '/new-patient'
+    | '/learn/sanjana/mealPlanner'
+    | '/learn/prima/button-action'
+    | '/learn/priya/button-action'
+  id:
+    | '__root__'
+    | '/'
+    | '/meal-planner/test'
+    | '/new-patient/create-patient'
+    | '/meal-planner/'
+    | '/new-patient/'
+    | '/learn/sanjana/mealPlanner'
+    | '/learn/prima/button-action/'
+    | '/learn/priya/button-action/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MealPlannerTestRoute: typeof MealPlannerTestRoute
+  NewPatientCreatePatientRoute: typeof NewPatientCreatePatientRoute
+  MealPlannerIndexRoute: typeof MealPlannerIndexRoute
+  NewPatientIndexRoute: typeof NewPatientIndexRoute
+  LearnSanjanaMealPlannerRoute: typeof LearnSanjanaMealPlannerRoute
+  LearnPrimaButtonActionIndexRoute: typeof LearnPrimaButtonActionIndexRoute
+  LearnPriyaButtonActionIndexRoute: typeof LearnPriyaButtonActionIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +145,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/new-patient/': {
+      id: '/new-patient/'
+      path: '/new-patient'
+      fullPath: '/new-patient/'
+      preLoaderRoute: typeof NewPatientIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meal-planner/': {
+      id: '/meal-planner/'
+      path: '/meal-planner'
+      fullPath: '/meal-planner/'
+      preLoaderRoute: typeof MealPlannerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new-patient/create-patient': {
+      id: '/new-patient/create-patient'
+      path: '/new-patient/create-patient'
+      fullPath: '/new-patient/create-patient'
+      preLoaderRoute: typeof NewPatientCreatePatientRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meal-planner/test': {
+      id: '/meal-planner/test'
+      path: '/meal-planner/test'
+      fullPath: '/meal-planner/test'
+      preLoaderRoute: typeof MealPlannerTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/sanjana/mealPlanner': {
+      id: '/learn/sanjana/mealPlanner'
+      path: '/learn/sanjana/mealPlanner'
+      fullPath: '/learn/sanjana/mealPlanner'
+      preLoaderRoute: typeof LearnSanjanaMealPlannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/priya/button-action/': {
+      id: '/learn/priya/button-action/'
+      path: '/learn/priya/button-action'
+      fullPath: '/learn/priya/button-action/'
+      preLoaderRoute: typeof LearnPriyaButtonActionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/prima/button-action/': {
+      id: '/learn/prima/button-action/'
+      path: '/learn/prima/button-action'
+      fullPath: '/learn/prima/button-action/'
+      preLoaderRoute: typeof LearnPrimaButtonActionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MealPlannerTestRoute: MealPlannerTestRoute,
+  NewPatientCreatePatientRoute: NewPatientCreatePatientRoute,
+  MealPlannerIndexRoute: MealPlannerIndexRoute,
+  NewPatientIndexRoute: NewPatientIndexRoute,
+  LearnSanjanaMealPlannerRoute: LearnSanjanaMealPlannerRoute,
+  LearnPrimaButtonActionIndexRoute: LearnPrimaButtonActionIndexRoute,
+  LearnPriyaButtonActionIndexRoute: LearnPriyaButtonActionIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
