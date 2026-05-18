@@ -20,7 +20,7 @@ export default function EmptyState() {
 
 				<Button
 					className="bg-black text-white flex h-10 px-4 py-2 rounded-lg items-center gap-2 cursor-pointer hover:opacity-90"
-					onClick={() => navigate({ to: "/new-patient/create-patient" })}
+					onClick={() => navigate({ to: "/new-patient" })}
 				>
 					<Plus size={16} />
 					Create Patient

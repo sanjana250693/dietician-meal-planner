@@ -1,5 +1,7 @@
+import { useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePatientStore } from "@/stores/storePatientData";
 import type { Patient } from "@/utils/savePatient";
 
 type Props = {
@@ -8,6 +10,9 @@ type Props = {
 };
 
 export default function PatientCard({ patient, onDelete }: Props) {
+	const navigate = useNavigate();
+	const setPatient = usePatientStore((state) => state.setPatient);
+
 	return (
 		<div className="bg-white border border-gray-200 rounded-xl p-6 w-full max-w-sm flex flex-col h-full hover:shadow-lg transition-shadow duration-200">
 			{/* Info */}
@@ -70,7 +75,13 @@ export default function PatientCard({ patient, onDelete }: Props) {
 			)}
 
 			{/* Button */}
-			<Button className="bg-black text-white h-10 w-full mt-auto cursor-pointer hover:opacity-90">
+			<Button
+				className="bg-black text-white h-10 w-full mt-auto cursor-pointer hover:opacity-90"
+				onClick={() => {
+					setPatient(patient); // set this card's patient in the store first
+					navigate({ to: "/meal-planner" });
+				}}
+			>
 				Build Meal Plan
 			</Button>
 		</div>

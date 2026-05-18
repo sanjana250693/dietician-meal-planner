@@ -1,28 +1,19 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useState } from "react";
 import EmptyState from "@/components/HomePage/EmptyState";
 import PatientCard from "@/components/HomePage/PatientCard";
 import { Button } from "@/components/ui/button";
-import { getPatients, type Patient } from "@/utils/savePatient";
+import { usePatientStore } from "@/stores/storePatientData";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/home/")({
 	component: Index,
 });
 
 export function Index() {
 	const navigate = useNavigate();
-	const [patients, setPatients] = useState<Patient[]>(() => {
-		return getPatients();
-	});
-
-	const handleDelete = (id: string) => {
-		setPatients((prev) => {
-			const updated = prev.filter((p) => p.id !== id);
-			localStorage.setItem("patients", JSON.stringify(updated));
-			return updated;
-		});
-	};
+	const patients = usePatientStore((state) => state.patients);
+	const clearPatient = usePatientStore((state) => state.clearPatient);
+	const deletePatient = usePatientStore((state) => state.deletePatient);
 
 	return (
 		<div>
@@ -42,7 +33,10 @@ export function Index() {
 
 						<Button
 							className="bg-black text-white h-10 px-4 py-2 rounded-lg flex items-center gap-2 cursor-pointer hover:opacity-90"
-							onClick={() => navigate({ to: "/new-patient" })}
+							onClick={() => {
+								clearPatient();
+								navigate({ to: "/new-patient" });
+							}}
 						>
 							<Plus size={16} />
 							New Patient
@@ -58,8 +52,8 @@ export function Index() {
 								<PatientCard
 									key={patient.id}
 									patient={patient}
-									onDelete={handleDelete}
-								></PatientCard>
+									onDelete={(id) => deletePatient(id)}
+								/>
 							))}
 						</div>
 					)}
