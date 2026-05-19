@@ -47,7 +47,7 @@ const EMPTY_TOTALS = {
 	fiber_g: 0,
 };
 
-function calcDailyTotals(meals: MealPlan) {
+export function calcDailyTotals(meals: MealPlan) {
 	return Object.values(meals)
 		.flat()
 		.reduce((acc, item) => {
