@@ -1,21 +1,30 @@
 import { Link } from "@tanstack/react-router";
+import { logout } from "@/utils/login";
+import { getCurrentUser, isAuthenticated } from "@/utils/signup";
 
 export default function Header() {
 	return (
 		<header className="border-b bg-background">
 			<div className="mx-auto flex h-14 max-w-5xl items-center px-4">
-				<Link to="/home" className="text-lg font-semibold">
-					My App
-				</Link>
-
 				<nav className="ml-8 flex gap-4">
 					<Link
 						to="/home"
 						className="text-sm text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
 					>
-						Home
+						{isAuthenticated() ? "Home" : ""}
 					</Link>
-					{/* Add your own routes here */}
+				</nav>
+
+				<nav className="ml-auto flex gap-4">
+					<div className="font-weight-bold">
+						{isAuthenticated() ? `Hi, ${getCurrentUser()?.email}` : ""}
+					</div>
+					<button
+						onClick={logout}
+						className="text-sm text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+					>
+						{isAuthenticated() ? "Logout" : ""}
+					</button>
 				</nav>
 			</div>
 		</header>

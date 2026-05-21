@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/header/page-header";
 import {
@@ -11,8 +11,16 @@ import { DailyTotalsCard } from "@/components/meal-planner/daily-totals-card";
 import type { Food } from "@/data/foods";
 import { useMealPlanStore } from "@/stores/storeMealPlans";
 import { usePatientStore } from "@/stores/storePatientData";
+import { isAuthenticated } from "@/utils/signup";
 
 export const Route = createFileRoute("/meal-planner/")({
+	beforeLoad: () => {
+		if (!isAuthenticated()) {
+			throw redirect({
+				to: "/",
+			});
+		}
+	},
 	component: MealPlanner,
 });
 

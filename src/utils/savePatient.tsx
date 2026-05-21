@@ -14,9 +14,7 @@ export function getPatients(): Patient[] {
 
 export function savePatient(newPatient: Patient) {
 	const existing = getPatients();
-
 	const updated = [...existing, newPatient];
-
 	localStorage.setItem("patients", JSON.stringify(updated));
 }
 

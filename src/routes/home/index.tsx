@@ -1,11 +1,19 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import EmptyState from "@/components/HomePage/EmptyState";
 import PatientCard from "@/components/HomePage/PatientCard";
 import { Button } from "@/components/ui/button";
 import { usePatientStore } from "@/stores/storePatientData";
+import { isAuthenticated } from "@/utils/signup";
 
 export const Route = createFileRoute("/home/")({
+	beforeLoad: () => {
+		if (!isAuthenticated()) {
+			throw redirect({
+				to: "/",
+			});
+		}
+	},
 	component: Index,
 });
 

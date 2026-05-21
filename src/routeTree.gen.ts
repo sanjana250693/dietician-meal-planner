@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as NewPatientIndexRouteImport } from './routes/new-patient/index'
 import { Route as MealSummaryIndexRouteImport } from './routes/meal-summary/index'
 import { Route as MealPlannerIndexRouteImport } from './routes/meal-planner/index'
@@ -19,6 +20,11 @@ import { Route as LearnPriyaFoodSearchIndexRouteImport } from './routes/learn/pr
 import { Route as LearnPriyaButtonActionIndexRouteImport } from './routes/learn/priya/button-action/index'
 import { Route as LearnPrimaButtonActionIndexRouteImport } from './routes/learn/prima/button-action/index'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NewPatientIndexRoute = NewPatientIndexRouteImport.update({
   id: '/new-patient/',
   path: '/new-patient/',
@@ -70,6 +76,7 @@ const LearnPrimaButtonActionIndexRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
   '/home/': typeof HomeIndexRoute
   '/meal-planner/': typeof MealPlannerIndexRoute
   '/meal-summary/': typeof MealSummaryIndexRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/learn/priya/use-query-tries/': typeof LearnPriyaUseQueryTriesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/home': typeof HomeIndexRoute
   '/meal-planner': typeof MealPlannerIndexRoute
   '/meal-summary': typeof MealSummaryIndexRoute
@@ -93,6 +101,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/home/': typeof HomeIndexRoute
   '/meal-planner/': typeof MealPlannerIndexRoute
   '/meal-summary/': typeof MealSummaryIndexRoute
@@ -106,6 +115,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/home/'
     | '/meal-planner/'
     | '/meal-summary/'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/learn/priya/use-query-tries/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/home'
     | '/meal-planner'
     | '/meal-summary'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/learn/priya/use-query-tries'
   id:
     | '__root__'
+    | '/'
     | '/home/'
     | '/meal-planner/'
     | '/meal-summary/'
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   HomeIndexRoute: typeof HomeIndexRoute
   MealPlannerIndexRoute: typeof MealPlannerIndexRoute
   MealSummaryIndexRoute: typeof MealSummaryIndexRoute
@@ -153,6 +166,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/new-patient/': {
       id: '/new-patient/'
       path: '/new-patient'
@@ -220,6 +240,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   HomeIndexRoute: HomeIndexRoute,
   MealPlannerIndexRoute: MealPlannerIndexRoute,
   MealSummaryIndexRoute: MealSummaryIndexRoute,
