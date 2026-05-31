@@ -2,7 +2,7 @@ import { AlertTriangle } from "lucide-react";
 import { type DayKey, WEEK_DAYS } from "@/stores/storeMealPlans";
 import { formatNumber } from "@/utils/formatNumber";
 import { calcDailyTotals, type MealPlan } from "../meal-planner";
-import type { Violation } from "./violations-card";
+import type { Violation } from "./-violations-card";
 
 type Props = {
 	weekPlan: Record<DayKey, MealPlan>;

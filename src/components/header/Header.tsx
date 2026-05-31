@@ -20,6 +20,7 @@ export default function Header() {
 						{isAuthenticated() ? `Hi, ${getCurrentDietician()?.fullname}` : ""}
 					</div>
 					<button
+						type="button"
 						onClick={logout}
 						className="text-sm text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
 					>

@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
 	loginSchema,
 	signupSchema,
@@ -11,6 +11,14 @@ import { signupDieticians } from "@/utils/signup";
 
 export default function RightSignupCard() {
 	const [isLogin, setIsLogin] = useState(false);
+	const idFullname = useId();
+	const idTitle = useId();
+	const idSpecialisation = useId();
+	const idLicense = useId();
+	const idClinic = useId();
+	const idPhonenumber = useId();
+	const idEmail = useId();
+	const idPassword = useId();
 
 	const form = useForm({
 		defaultValues: {
@@ -83,17 +91,18 @@ export default function RightSignupCard() {
 				{/* Toggle */}
 				<p className="text-center text-gray-500">
 					{isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-					<span
-						className="text-green-600 cursor-pointer hover:underline"
+					<button
+						type="button"
+						className="text-green-600 cursor-pointer hover:underline bg-transparent border-none p-0 font-inherit"
 						onClick={() => {
 							setIsLogin((prev) => !prev);
 							setTimeout(() => {
-								form.reset(); // ✅ reset AFTER state update
+								form.reset();
 							}, 0);
 						}}
 					>
 						{isLogin ? "Sign up" : "Login"}
-					</span>
+					</button>
 				</p>
 				{/* Main Title */}
 				<h2 className="text-2xl font-semibold text-center">
@@ -115,10 +124,14 @@ export default function RightSignupCard() {
 								error;
 								return (
 									<div>
-										<label className="block text-sm font-medium text-gray-700 mb-1">
+										<label
+											htmlFor={idFullname}
+											className="block text-sm font-medium text-gray-700 mb-1"
+										>
 											Full Name
 										</label>
 										<input
+											id={idFullname}
 											value={field.state.value}
 											onChange={(e) => field.handleChange(e.target.value)}
 											className="w-full border px-3 py-2 rounded-md"
@@ -136,10 +149,14 @@ export default function RightSignupCard() {
 								const error = field.state.meta.errors?.[0];
 								return (
 									<div>
-										<label className="block text-sm font-medium text-gray-700 mb-1">
+										<label
+											htmlFor={idTitle}
+											className="block text-sm font-medium text-gray-700 mb-1"
+										>
 											Title
 										</label>
 										<select
+											id={idTitle}
 											value={field.state.value}
 											onChange={(e) => field.handleChange(e.target.value)}
 											className="w-full border px-3 py-2 rounded-md bg-white text-gray-900 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-green-500"
@@ -165,10 +182,14 @@ export default function RightSignupCard() {
 								const error = field.state.meta.errors?.[0];
 								return (
 									<div>
-										<label className="block text-sm font-medium text-gray-700 mb-1">
+										<label
+											htmlFor={idSpecialisation}
+											className="block text-sm font-medium text-gray-700 mb-1"
+										>
 											Specialisation
 										</label>
 										<select
+											id={idSpecialisation}
 											value={field.state.value}
 											onChange={(e) => field.handleChange(e.target.value)}
 											className="w-full border px-3 py-2 rounded-md bg-white text-gray-900 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-green-500"
@@ -194,10 +215,14 @@ export default function RightSignupCard() {
 								const error = field.state.meta.errors?.[0];
 								return (
 									<div>
-										<label className="block text-sm font-medium text-gray-700 mb-1">
+										<label
+											htmlFor={idLicense}
+											className="block text-sm font-medium text-gray-700 mb-1"
+										>
 											License Number
 										</label>
 										<input
+											id={idLicense}
 											value={field.state.value}
 											onChange={(e) => field.handleChange(e.target.value)}
 											className="w-full border px-3 py-2 rounded-md"
@@ -216,10 +241,14 @@ export default function RightSignupCard() {
 								const error = field.state.meta.errors?.[0];
 								return (
 									<div>
-										<label className="block text-sm font-medium text-gray-700 mb-1">
+										<label
+											htmlFor={idClinic}
+											className="block text-sm font-medium text-gray-700 mb-1"
+										>
 											Clinic Name
 										</label>
 										<input
+											id={idClinic}
 											value={field.state.value}
 											onChange={(e) => field.handleChange(e.target.value)}
 											className="w-full border px-3 py-2 rounded-md"
@@ -238,19 +267,23 @@ export default function RightSignupCard() {
 								const error = field.state.meta.errors?.[0];
 								return (
 									<div>
-										<label className="block text-sm font-medium text-gray-700 mb-1">
+										<label
+											htmlFor={idPhonenumber}
+											className="block text-sm font-medium text-gray-700 mb-1"
+										>
 											Phone Number
 										</label>
 										<div className="flex items-center border rounded-md px-3">
 											<span className="text-gray-500 select-none">+45</span>
 
 											<input
+												id={idPhonenumber}
 												value={field.state.value.replace("+45", "")}
 												onChange={(e) => {
 													const digits = e.target.value
 														.replace(/\D/g, "")
 														.slice(0, 8);
-													field.handleChange("+45" + digits);
+													field.handleChange(`+45${digits}`);
 												}}
 												className="flex-1 py-2 outline-none"
 											/>
@@ -269,10 +302,14 @@ export default function RightSignupCard() {
 							const error = field.state.meta.errors?.[0];
 							return (
 								<div>
-									<label className="block text-sm font-medium text-gray-700 mb-1">
+									<label
+										htmlFor={idEmail}
+										className="block text-sm font-medium text-gray-700 mb-1"
+									>
 										Email
 									</label>
 									<input
+										id={idEmail}
 										value={field.state.value}
 										onChange={(e) => field.handleChange(e.target.value)}
 										className="w-full border px-3 py-2 rounded-md"
@@ -289,10 +326,14 @@ export default function RightSignupCard() {
 							const error = field.state.meta.errors?.[0];
 							return (
 								<div>
-									<label className="block text-sm font-medium text-gray-700 mb-1">
+									<label
+										htmlFor={idPassword}
+										className="block text-sm font-medium text-gray-700 mb-1"
+									>
 										Password
 									</label>
 									<input
+										id={idPassword}
 										type="password"
 										value={field.state.value}
 										onChange={(e) => field.handleChange(e.target.value)}

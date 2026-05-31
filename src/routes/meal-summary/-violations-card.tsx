@@ -3,7 +3,7 @@ import { dietaryConstraints } from "@/lib/constraints";
 import { constraintMeta } from "@/utils/constraintMeta";
 import { formatNumber } from "@/utils/formatNumber";
 import type { MealPlan } from "../meal-planner";
-import type { MergedNutrient } from "./constraint-thresholds-card";
+import type { MergedNutrient } from "./-constraint-thresholds-card";
 
 export type Violation = {
 	key: string;
@@ -168,7 +168,7 @@ export function ViolationsCard({
 						.filter((v) => !v.conflict)
 						.map((v) => (
 							<div
-								key={v.key}
+								key={`${v.key}-${v.meal ?? "daily"}-${v.type}`}
 								className="flex items-start gap-2 p-2 rounded-md text-sm bg-red-50"
 							>
 								<AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-red-500" />

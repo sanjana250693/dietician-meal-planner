@@ -1,7 +1,7 @@
 import { getNutrient, USDA_NUTRIENT_MAP, type USDAFood } from "@/api/usda";
 
 import { dietaryConstraints } from "@/data/constraints";
-import type { MergedNutrient } from "@/routes/meal-summary/constraint-thresholds-card";
+import type { MergedNutrient } from "@/routes/meal-summary/-constraint-thresholds-card";
 
 export type PatientProfile = {
 	conditions: string[];
@@ -16,7 +16,6 @@ export type FoodEvaluation = {
 };
 
 export function mergePatientConstraints(conditionKeys: string[]) {
-	type ConstraintValue = { max?: number; min?: number; unit?: string };
 	const merged: Record<string, MergedNutrient> = {};
 
 	for (const key of conditionKeys) {

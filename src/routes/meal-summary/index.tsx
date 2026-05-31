@@ -8,14 +8,18 @@ import {
 	WEEK_DAYS,
 } from "@/stores/storeMealPlans";
 import { usePatientStore } from "@/stores/storePatientData";
+import { exportMealPlan } from "@/utils/exportMealPlan";
 import { mergePatientConstraints } from "@/utils/foodEvaluator";
 import { isAuthenticated } from "@/utils/signup";
 import { constraintMeta } from "../../utils/constraintMeta";
 import { calcDailyTotals, DaySelector } from "../meal-planner";
-import { ActiveConditionsCard } from "./active-conditions-card";
-import { ConstraintThresholdsCard } from "./constraint-thresholds-card";
-import { MealSummaryMainCard } from "./meal-summary-main-card";
-import { evaluateConditionViolations, ViolationsCard } from "./violations-card";
+import { ActiveConditionsCard } from "./-active-conditions-card";
+import { ConstraintThresholdsCard } from "./-constraint-thresholds-card";
+import { MealSummaryMainCard } from "./-meal-summary-main-card";
+import {
+	evaluateConditionViolations,
+	ViolationsCard,
+} from "./-violations-card";
 
 export const Route = createFileRoute("/meal-summary/")({
 	beforeLoad: () => {
@@ -29,15 +33,22 @@ export const Route = createFileRoute("/meal-summary/")({
 });
 
 function MealSummary() {
-	const currentPatient = usePatientStore((state) => state.currentPatient)!;
-	const today = new Date().toISOString().slice(0, 10);
-	const currentPatientInfo = currentPatient
-		? `${currentPatient.patientName} · ${currentPatient.weightKg} kg · ${today}`
-		: today;
-	const merged = mergePatientConstraints(currentPatient.conditions);
+	const currentPatient = usePatientStore((state) => state.currentPatient);
 	const { getWeekPlan } = useMealPlanStore();
-	const weekPlan = getWeekPlan(currentPatient.id);
 	const [activeDay, setActiveDay] = useState<DayKey>("mon");
+
+	if (!currentPatient) {
+		return (
+			<div className="flex items-center justify-center h-full p-12 text-muted-foreground">
+				No patient selected. Please go back and select a patient.
+			</div>
+		);
+	}
+
+	const today = new Date().toISOString().slice(0, 10);
+	const currentPatientInfo = `${currentPatient.patientName} · ${currentPatient.weightKg} kg · ${today}`;
+	const merged = mergePatientConstraints(currentPatient.conditions);
+	const weekPlan = getWeekPlan(currentPatient.id);
 	const weekPlanFoodCounts = Object.fromEntries(
 		WEEK_DAYS.map(({ key }) => [key, 0]),
 	) as Record<DayKey, number>;
@@ -59,7 +70,13 @@ function MealSummary() {
 				action={{
 					label: "Export Plan",
 					icon: "export",
-					onClick: () => {},
+					onClick: () =>
+						exportMealPlan(
+							weekPlan,
+							currentPatient.patientName,
+							currentPatientInfo,
+							today,
+						),
 				}}
 			/>
 
