@@ -1,13 +1,20 @@
+import { useQuery } from "@tanstack/react-query";
 import { produce } from "immer";
 import { Plus, Search, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import {
+	getNutrient,
+	searchFoods,
+	USDA_NUTRIENT_MAP,
+	type USDAFood,
+} from "@/api/usda";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FOODS, type Food } from "@/data/foods";
-import type { MealPlan } from "@/routes/meal-planner/index";
+import type { MealPlan, SelectedFood } from "@/routes/meal-planner/index";
+import { evaluateFood } from "@/utils/foodEvaluator";
 
 type MealType = "breakfast" | "lunch" | "dinner" | "snack";
 
@@ -21,29 +28,95 @@ const MEAL_TABS: { value: MealType; label: string }[] = [
 type AddFoodsCardProps = {
 	meals: MealPlan;
 	setMeals: (meals: MealPlan) => void;
+	patientConditions?: string[];
+	patientAllergies?: string[];
+	patientWeightKg?: number;
 };
 
-export function AddFoodsCard({ meals, setMeals }: AddFoodsCardProps) {
-	const [search, setSearch] = useState("");
-	const [activeMeal, setActiveMeal] = useState<MealType>("breakfast");
+function StatusBadge({ status }: { status: "safe" | "warning" | "blocked" }) {
+	if (status === "safe")
+		return (
+			<span className="text-xs font-medium text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+				✅ Safe
+			</span>
+		);
+	if (status === "warning")
+		return (
+			<span className="text-xs font-medium text-yellow-600 bg-yellow-50 px-2 py-0.5 rounded-full">
+				⚠ Warning
+			</span>
+		);
+	return (
+		<span className="text-xs font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+			❌ Avoid
+		</span>
+	);
+}
 
-	const filteredFoods = useMemo(() => {
-		const searchTerm = search.trim().toLowerCase();
-		if (!searchTerm) return [];
-		return FOODS.filter((f) => f.name.toLowerCase().includes(searchTerm));
+export function AddFoodsCard({
+	meals,
+	setMeals,
+	patientConditions = [],
+	patientAllergies = [],
+	patientWeightKg,
+}: AddFoodsCardProps) {
+	const [search, setSearch] = useState("");
+	const [debouncedSearch, setDebouncedSearch] = useState("");
+	useEffect(() => {
+		const timer = setTimeout(() => setDebouncedSearch(search), 400);
+		return () => clearTimeout(timer);
 	}, [search]);
 
-	// addFood
-	const addFood = (food: Food) => {
+	const [activeMeal, setActiveMeal] = useState<MealType>("breakfast");
+	const [expandedFoodId, setExpandedFoodId] = useState<number | null>(null);
+
+	const patientProfile = {
+		conditions: patientConditions,
+		allergies: patientAllergies as (
+			| "peanut"
+			| "lactose"
+			| "egg"
+			| "soy"
+			| "tree_nut"
+			| "gluten"
+			| "shellfish"
+			| "fish"
+		)[],
+		weightKg: patientWeightKg,
+	};
+
+	const { data, isLoading, isError, error } = useQuery({
+		queryKey: ["foods", debouncedSearch],
+		queryFn: () => searchFoods(debouncedSearch),
+		enabled: debouncedSearch.trim().length >= 3,
+		staleTime: 30_000,
+	});
+
+	const addFood = (food: USDAFood) => {
+		const newItem = {
+			food: {
+				id: food.fdcId,
+				name: food.description,
+				calories_kcal: getNutrient(food, USDA_NUTRIENT_MAP.calories),
+				carbs_g: getNutrient(food, USDA_NUTRIENT_MAP.carbs),
+				protein_g: getNutrient(food, USDA_NUTRIENT_MAP.protein),
+				fat_g: getNutrient(food, USDA_NUTRIENT_MAP.fat),
+				potassium_mg: getNutrient(food, USDA_NUTRIENT_MAP.potassium),
+				sodium_mg: getNutrient(food, USDA_NUTRIENT_MAP.sodium),
+				phosphorus_mg: getNutrient(food, USDA_NUTRIENT_MAP.phosphorus),
+				fiber_g: getNutrient(food, USDA_NUTRIENT_MAP.fiber),
+			},
+			grams: 100,
+		};
 		setMeals(
 			produce(meals, (draft) => {
-				draft[activeMeal].push({ food, grams: 100 });
+				draft[activeMeal].push(newItem as SelectedFood);
 			}),
 		);
 		setSearch("");
+		setExpandedFoodId(null);
 	};
 
-	// removeFood
 	const removeFood = (meal: MealType, index: number) => {
 		setMeals(
 			produce(meals, (draft) => {
@@ -52,7 +125,6 @@ export function AddFoodsCard({ meals, setMeals }: AddFoodsCardProps) {
 		);
 	};
 
-	// updateGrams
 	const updateGrams = (meal: MealType, index: number, grams: number) => {
 		setMeals(
 			produce(meals, (draft) => {
@@ -73,44 +145,156 @@ export function AddFoodsCard({ meals, setMeals }: AddFoodsCardProps) {
 						<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
 						<Input
 							type="search"
-							placeholder="Search for foods..."
+							placeholder="Search USDA food database (min. 3 letters)..."
 							value={search}
 							onChange={(e) => setSearch(e.target.value)}
 							className="pl-9"
 						/>
 					</div>
 
-					{search.trim().length > 0 && (
+					{search.trim().length > 0 && search.trim().length < 3 && (
+						<p className="text-sm text-muted-foreground">
+							Type at least 3 letters to search
+						</p>
+					)}
+
+					{isLoading && (
+						<p className="text-sm text-muted-foreground animate-pulse">
+							Searching USDA database…
+						</p>
+					)}
+
+					{isError && (
+						<div className="bg-red-50 text-red-700 text-sm p-3 rounded-lg">
+							{(error as Error).message}
+						</div>
+					)}
+
+					{data && search.trim().length >= 3 && (
 						<ScrollArea className="h-72">
 							<div className="space-y-2 pr-2">
-								{filteredFoods.length === 0 ? (
+								{data.foods.length === 0 ? (
 									<p className="text-sm text-muted-foreground text-center py-8">
-										No foods match &ldquo;{search}&rdquo;
+										No results for &ldquo;{search}&rdquo;
 									</p>
 								) : (
-									filteredFoods.map((food) => (
-										<div
-											key={food.id}
-											className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors"
-										>
-											<div>
-												<div className="font-medium">{food.name}</div>
-												<div className="text-sm text-muted-foreground">
-													{food.calories_kcal} kcal · {food.carbs_g}g carbs ·{" "}
-													{food.protein_g}g protein (per 100g)
-												</div>
-											</div>
-											<Button
+									data.foods.map((food: USDAFood) => {
+										const evaluation = evaluateFood(food, patientProfile);
+										const isExpanded = expandedFoodId === food.fdcId;
+
+										return (
+											<button
+												key={food.fdcId}
 												type="button"
-												variant="ghost"
-												size="icon"
-												onClick={() => addFood(food)}
-												aria-label={`Add ${food.name} to ${activeMeal}`}
+												className="w-full text-left rounded-lg border p-3 hover:bg-accent/50 transition-colors"
+												onClick={() =>
+													setExpandedFoodId(isExpanded ? null : food.fdcId)
+												}
 											>
-												<Plus className="h-4 w-4" />
-											</Button>
-										</div>
-									))
+												<div className="flex items-center justify-between gap-2">
+													<div className="min-w-0 flex-1">
+														<div className="font-medium text-sm truncate">
+															{food.description}
+														</div>
+														{food.brandName && (
+															<div className="text-xs text-muted-foreground">
+																{food.brandName}
+															</div>
+														)}
+													</div>
+													<div className="flex items-center gap-2 shrink-0">
+														<StatusBadge status={evaluation.status} />
+														<Button
+															type="button"
+															variant="ghost"
+															size="icon"
+															className="h-7 w-7"
+															onClick={(e) => {
+																e.stopPropagation();
+																addFood(food);
+															}}
+															aria-label={`Add ${food.description} to ${activeMeal}`}
+														>
+															<Plus className="h-4 w-4" />
+														</Button>
+													</div>
+												</div>
+
+												{isExpanded && (
+													<div className="mt-2 pt-2 border-t text-xs text-muted-foreground space-y-1">
+														<div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
+															<span>
+																Cal:{" "}
+																{getNutrient(
+																	food,
+																	USDA_NUTRIENT_MAP.calories,
+																).toFixed(0)}{" "}
+																kcal
+															</span>
+															<span>
+																Carbs:{" "}
+																{getNutrient(
+																	food,
+																	USDA_NUTRIENT_MAP.carbs,
+																).toFixed(1)}
+																g
+															</span>
+															<span>
+																Protein:{" "}
+																{getNutrient(
+																	food,
+																	USDA_NUTRIENT_MAP.protein,
+																).toFixed(1)}
+																g
+															</span>
+															<span>
+																Fat:{" "}
+																{getNutrient(
+																	food,
+																	USDA_NUTRIENT_MAP.fat,
+																).toFixed(1)}
+																g
+															</span>
+															<span>
+																Na:{" "}
+																{getNutrient(
+																	food,
+																	USDA_NUTRIENT_MAP.sodium,
+																).toFixed(0)}
+																mg
+															</span>
+															<span>
+																K:{" "}
+																{getNutrient(
+																	food,
+																	USDA_NUTRIENT_MAP.potassium,
+																).toFixed(0)}
+																mg
+															</span>
+														</div>
+														{evaluation.warnings.length > 0 && (
+															<div className="space-y-0.5 pt-1">
+																{evaluation.warnings.map((w) => (
+																	<p key={w} className="text-yellow-700">
+																		⚠ {w}
+																	</p>
+																))}
+															</div>
+														)}
+														{evaluation.reasons.length > 0 && (
+															<div className="space-y-0.5 pt-1">
+																{evaluation.reasons.map((r) => (
+																	<p key={r} className="text-red-700">
+																		❌ {r}
+																	</p>
+																))}
+															</div>
+														)}
+													</div>
+												)}
+											</button>
+										);
+									})
 								)}
 							</div>
 						</ScrollArea>
@@ -167,7 +351,7 @@ export function AddFoodsCard({ meals, setMeals }: AddFoodsCardProps) {
 														className="rounded-lg border p-3 space-y-2"
 													>
 														<div className="flex items-center justify-between">
-															<span className="font-medium">
+															<span className="font-medium text-sm">
 																{item.food.name}
 															</span>
 															<Button

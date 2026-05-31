@@ -1,89 +1,108 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronRight, Pencil } from "lucide-react";
+import { dietaryConstraints } from "@/data/constraints";
+import type { Patient } from "@/stores/storePatientData";
 import { usePatientStore } from "@/stores/storePatientData";
-import type { Patient } from "@/utils/savePatient";
 
 type Props = {
 	patient: Patient;
 	onDelete: (id: string) => void;
 };
 
-export default function PatientCard({ patient, onDelete }: Props) {
+function initials(name: string) {
+	return name
+		.split(" ")
+		.map((w) => w[0])
+		.join("")
+		.toUpperCase()
+		.slice(0, 2);
+}
+
+function conditionLabel(key: string): string {
+	return (
+		dietaryConstraints.conditions[
+			key as keyof typeof dietaryConstraints.conditions
+		]?.display_name ?? key.replace(/_/g, " ")
+	);
+}
+
+function allergyLabel(key: string): string {
+	return (
+		dietaryConstraints.allergies[
+			key as keyof typeof dietaryConstraints.allergies
+		]?.display_name ?? key.replace(/_/g, " ")
+	);
+}
+
+export default function PatientCard({ patient, onDelete: _onDelete }: Props) {
 	const navigate = useNavigate();
 	const setPatient = usePatientStore((state) => state.setPatient);
 
+	function handleCardClick() {
+		setPatient(patient);
+		navigate({ to: "/meal-planner" });
+	}
+
+	function handleEditClick(e: React.MouseEvent) {
+		e.stopPropagation();
+		setPatient(patient);
+		navigate({ to: "/new-patient" });
+	}
+
 	return (
-		<div className="bg-white border border-gray-200 rounded-xl p-6 w-full max-w-sm flex flex-col h-full hover:shadow-lg transition-shadow duration-200">
-			{/* Info */}
-			<div className="flex justify-between items-start mb-2">
-				<div>
-					<h3 className="font-medium">{patient.patientName}</h3>
-
-					<div>
-						<span className="text-medium text-gray-500">
-							{patient.heightCm} cm
-						</span>
-						<span className="mx-2 text-gray-400">•</span>
-						<span className="text-medium text-gray-500">
-							{patient.weightKg} kg
-						</span>
-					</div>
-				</div>
-
-				<Button
-					variant="ghost"
-					className="p-2 rounded-md cursor-pointer hover:bg-gray-200 transition duration-200"
-					onClick={() => {
-						if (
-							window.confirm(
-								`Are you sure you want to delete patient ${patient.patientName} and all associated meal plans?`,
-							)
-						) {
-							onDelete(patient.id);
-						}
-					}}
-				>
-					<Trash2 className="w-4 h-4 text-red-500 hover:text-red-700" />
-				</Button>
+		<button
+			type="button"
+			className="w-full text-left bg-background border border-border rounded-xl px-4 py-3 flex items-center gap-3 hover:bg-muted/50 transition-colors group"
+			onClick={handleCardClick}
+		>
+			{/* Avatar */}
+			<div className="h-10 w-10 rounded-full bg-muted text-muted-foreground flex items-center justify-center font-semibold text-sm shrink-0 select-none">
+				{initials(patient.patientName)}
 			</div>
 
-			{/* Conditions */}
-			{(patient.conditions.length > 0 || patient.allergies.length > 0) && (
-				<div className="mt-4 mb-4">
-					<p className="text-sm text-gray-600 mb-2">Active Conditions:</p>
-
-					<div className="flex flex-wrap gap-2">
-						{patient.conditions.map((condition) => (
+			{/* Info */}
+			<div className="flex-1 min-w-0">
+				<div className="flex items-center gap-1.5">
+					<span className="font-semibold text-foreground text-sm">
+						{patient.patientName}
+					</span>
+					<button
+						type="button"
+						onClick={handleEditClick}
+						aria-label={`Edit ${patient.patientName}`}
+						className="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+					>
+						<Pencil className="h-3 w-3" />
+					</button>
+				</div>
+				<p className="text-xs text-muted-foreground mt-0.5">
+					{patient.weightKg} kg
+					{patient.lastVisit && ` · Last visit: ${patient.lastVisit}`}
+				</p>
+				{(patient.conditions.length > 0 || patient.allergies.length > 0) && (
+					<div className="flex flex-wrap gap-1 mt-1.5">
+						{patient.conditions.map((c) => (
 							<span
-								key={condition}
-								className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded-md font-medium"
+								key={c}
+								className="text-xs px-2 py-0.5 rounded-full font-medium bg-secondary text-secondary-foreground"
 							>
-								{condition}
+								{conditionLabel(c)}
 							</span>
 						))}
-						{patient.allergies.map((allergy) => (
+						{patient.allergies.map((a) => (
 							<span
-								key={allergy}
-								className="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded-md font-medium"
+								key={a}
+								className="text-xs px-2 py-0.5 rounded-full font-medium bg-destructive/10 text-destructive"
 							>
-								{allergy}
+								{allergyLabel(a)}
 							</span>
 						))}
 					</div>
-				</div>
-			)}
+				)}
+			</div>
 
-			{/* Button */}
-			<Button
-				className="bg-black text-white h-10 w-full mt-auto cursor-pointer hover:opacity-90"
-				onClick={() => {
-					setPatient(patient); // set this card's patient in the store first
-					navigate({ to: "/meal-planner" });
-				}}
-			>
-				Build Meal Plan
-			</Button>
-		</div>
+			{/* Chevron */}
+			<ChevronRight className="h-4 w-4 text-muted-foreground shrink-0 group-hover:text-foreground transition-colors" />
+		</button>
 	);
 }

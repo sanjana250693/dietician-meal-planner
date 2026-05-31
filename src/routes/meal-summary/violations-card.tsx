@@ -3,8 +3,9 @@ import { dietaryConstraints } from "@/lib/constraints";
 import { constraintMeta } from "@/utils/constraintMeta";
 import { formatNumber } from "@/utils/formatNumber";
 import type { MealPlan } from "../meal-planner";
+import type { MergedNutrient } from "./constraint-thresholds-card";
 
-type Violation = {
+export type Violation = {
 	key: string;
 	nutrientKey: string;
 	actual: number;
@@ -15,7 +16,7 @@ type Violation = {
 };
 
 export function evaluateConditionViolations(
-	merged: Record<string, any>,
+	merged: Record<string, MergedNutrient>,
 	dailyTotals: Record<string, number>,
 	weightKg: number,
 	meals: MealPlan,
@@ -121,7 +122,7 @@ function evaluateAllergyViolations(
 }
 
 type Props = {
-	merged: Record<string, any>;
+	merged: Record<string, MergedNutrient>;
 	dailyTotals: Record<string, number>;
 	weightKg: number;
 	meals: MealPlan;
@@ -142,7 +143,8 @@ export function ViolationsCard({
 		meals,
 	);
 	const allergyViolations = evaluateAllergyViolations(meals, allergies);
-	const totalCount = violations.length + allergyViolations.length;
+	const totalCount =
+		violations.filter((v) => !v.conflict).length + allergyViolations.length;
 	const allClear = totalCount === 0;
 
 	return (
@@ -162,24 +164,22 @@ export function ViolationsCard({
 							{totalCount} violation{totalCount !== 1 ? "s" : ""}
 						</span>
 					</div>
-					{violations.map((v) => (
+					{violations
+						.filter((v) => !v.conflict)
+						.map((v) => (
+							<div
+								key={v.key}
+								className="flex items-start gap-2 p-2 rounded-md text-sm bg-red-50"
+							>
+								<AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-red-500" />
+								<span>
+									{`${constraintMeta[v.key]?.label ?? v.nutrientKey}${v.meal ? ` in ${v.meal}` : ""}: ${formatNumber(v.actual)} ${v.type === "max" ? "exceeds" : "below"} ${formatNumber(v.limit)}`}
+								</span>
+							</div>
+						))}
+					{allergyViolations.map((v) => (
 						<div
-							key={v.key}
-							className={`flex items-start gap-2 p-2 rounded-md text-sm ${v.conflict ? "bg-yellow-50" : "bg-red-50"}`}
-						>
-							<AlertTriangle
-								className={`w-4 h-4 mt-0.5 shrink-0 ${v.conflict ? "text-yellow-500" : "text-red-500"}`}
-							/>
-							<span>
-								{v.conflict
-									? `${constraintMeta[v.key]?.label ?? v.nutrientKey}: conflicting constraints`
-									: `${constraintMeta[v.key]?.label ?? v.nutrientKey}: ${formatNumber(v.actual)} ${v.type === "max" ? "exceeds" : "below"} ${formatNumber(v.limit)}`}
-							</span>
-						</div>
-					))}
-					{allergyViolations.map((v, i) => (
-						<div
-							key={i}
+							key={v.foodName + v.meal + v.reason}
 							className="flex items-start gap-2 p-2 rounded-md text-sm bg-red-50"
 						>
 							<AlertTriangle className="w-4 h-4 mt-0.5 text-red-500 shrink-0" />

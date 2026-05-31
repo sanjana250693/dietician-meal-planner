@@ -1,43 +1,54 @@
-export type User = {
+export type Dietician = {
 	email: string;
+	title: string;
+	specialisation: string;
+	license: string;
+	clinic: string;
 	password: string;
+	fullname: string;
+	phonenumber: string;
+	role: "dietitian" | "patient";
 };
 
 // 🔹 Signup (register new user)
-export function signupUsers(newUser: User): {
+export function signupDieticians(newDietician: Dietician): {
 	success: boolean;
 	message: string;
 } {
-	const users = getUsers();
+	const dieticians = getDieticians();
 
-	const exists = users.find((u) => u.email === newUser.email);
+	const exists = dieticians.find((d) => d.email === newDietician.email);
 
 	if (exists) {
-		return { success: false, message: "User already exists ❌" };
+		return { success: false, message: "Dietician already exists ❌" };
 	}
 
-	users.push(newUser);
-	saveUsers(users);
+	dieticians.push(newDietician);
+	saveDieticians(dieticians);
 
 	return { success: true, message: "Signup successful ✅" };
 }
 
-// 🔹 Get all users
-export function getUsers(): User[] {
-	return JSON.parse(localStorage.getItem("users") || "[]");
+// 🔹 Get all dieticians
+export function getDieticians(): Dietician[] {
+	return JSON.parse(localStorage.getItem("dieticians") || "[]");
 }
 
-// 🔹 Save all users
-function saveUsers(users: User[]) {
-	localStorage.setItem("users", JSON.stringify(users));
+// 🔹 Save all dieticians
+function saveDieticians(dieticians: Dietician[]) {
+	localStorage.setItem("dieticians", JSON.stringify(dieticians));
+	localStorage.setItem(
+		"currentDietician",
+		JSON.stringify(dieticians[dieticians.length - 1]),
+	); // auto-login after signup
 }
 
-// 🔹 Get current logged-in user
-export function getCurrentUser(): User | null {
-	return JSON.parse(localStorage.getItem("currentUser") || "null");
+// 🔹 Get current logged-in dietician
+export function getCurrentDietician(): Dietician | null {
+	return JSON.parse(localStorage.getItem("currentDietician") || "null");
 }
 
 // 🔹 Check login status
 export function isAuthenticated(): boolean {
-	return !!localStorage.getItem("currentUser");
+	return !!localStorage.getItem("currentDietician");
 }

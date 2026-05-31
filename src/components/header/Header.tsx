@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { logout } from "@/utils/login";
-import { getCurrentUser, isAuthenticated } from "@/utils/signup";
+import { getCurrentDietician, isAuthenticated } from "@/utils/signup";
 
 export default function Header() {
 	return (
@@ -17,7 +17,7 @@ export default function Header() {
 
 				<nav className="ml-auto flex gap-4">
 					<div className="font-weight-bold">
-						{isAuthenticated() ? `Hi, ${getCurrentUser()?.email}` : ""}
+						{isAuthenticated() ? `Hi, ${getCurrentDietician()?.fullname}` : ""}
 					</div>
 					<button
 						onClick={logout}

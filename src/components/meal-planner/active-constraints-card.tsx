@@ -27,7 +27,7 @@ const ALLERGY_KEYS = new Set([
 	"vegan",
 ]);
 
-function getLabel(key: string): string {
+export function getLabel(key: string): string {
 	return (
 		CONSTRAINT_LABELS[key] ??
 		key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())

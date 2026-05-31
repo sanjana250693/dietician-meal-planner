@@ -1,6 +1,8 @@
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import type { DietaryConstraint } from "@/components/meal-planner/active-constraints-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { dietaryConstraints } from "@/data/constraints";
+import type { MealPlan } from "@/routes/meal-planner/index";
 
 type NutrientTotals = {
 	calories_kcal: number;
@@ -19,36 +21,48 @@ type ConstraintResult = {
 	detail: string;
 };
 
+type AllergyViolation = {
+	allergyLabel: string;
+	foodName: string;
+	meal: string;
+};
+
 type ConstraintStatusCardProps = {
 	constraints: DietaryConstraint[];
 	totals: NutrientTotals;
+	meals: MealPlan;
 };
 
-const CONSTRAINT_LABELS: Record<string, string> = {
-	type_2_diabetes: "Type 2 Diabetes",
-	ckd_stage_3: "Stage 3 CKD",
-	ckd_stage_4: "Stage 4 CKD",
-	ckd_stage_5: "Stage 5 CKD",
-	low_sodium: "Low Sodium",
-	low_fat: "Low Fat",
-	high_protein: "High Protein",
-};
-
-// Only these keys have nutrient thresholds — allergies are excluded
-const NUTRITION_KEYS = new Set(Object.keys(CONSTRAINT_LABELS));
+const NUTRITION_KEYS = new Set([
+	"type_2_diabetes",
+	"ckd_stage_3",
+	"ckd_stage_4",
+	"ckd_stage_5",
+	"low_sodium",
+	"low_fat",
+	"high_protein",
+]);
 
 function getLabel(key: string): string {
+	const LABELS: Record<string, string> = {
+		type_2_diabetes: "Type 2 Diabetes",
+		ckd_stage_3: "Stage 3 CKD",
+		ckd_stage_4: "Stage 4 CKD",
+		ckd_stage_5: "Stage 5 CKD",
+		low_sodium: "Low Sodium",
+		low_fat: "Low Fat",
+		high_protein: "High Protein",
+	};
 	return (
-		CONSTRAINT_LABELS[key] ??
+		LABELS[key] ??
 		key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
 	);
 }
 
-function evaluateConstraints(
+function evaluateNutritionConstraints(
 	constraints: DietaryConstraint[],
 	totals: NutrientTotals,
 ): ConstraintResult[] {
-	// Only evaluate nutrition constraints — skip allergies
 	return constraints
 		.filter((c) => NUTRITION_KEYS.has(c))
 		.map((constraint) => {
@@ -122,13 +136,59 @@ function evaluateConstraints(
 		});
 }
 
+function evaluateAllergyViolations(
+	constraints: DietaryConstraint[],
+	meals: MealPlan,
+): AllergyViolation[] {
+	// Allergy keys are anything NOT in NUTRITION_KEYS
+	const allergyKeys = constraints.filter((c) => !NUTRITION_KEYS.has(c));
+	const violations: AllergyViolation[] = [];
+
+	for (const allergyKey of allergyKeys) {
+		const allergy =
+			dietaryConstraints.allergies[
+				allergyKey as keyof typeof dietaryConstraints.allergies
+			];
+		if (!allergy) continue;
+
+		const allergyLabel = getLabel(allergyKey);
+
+		for (const [mealName, items] of Object.entries(meals)) {
+			for (const item of items) {
+				const searchText = item.food.name.toLowerCase();
+				for (const term of allergy.exclude_terms) {
+					if (searchText.includes(term.toLowerCase())) {
+						violations.push({
+							allergyLabel,
+							foodName: item.food.name,
+							meal: mealName,
+						});
+						break; // one violation per food per allergy is enough
+					}
+				}
+			}
+		}
+	}
+
+	return violations;
+}
+
 export function ConstraintStatusCard({
 	constraints,
 	totals,
+	meals,
 }: ConstraintStatusCardProps) {
-	const nutritionConstraints = constraints.filter((c) => NUTRITION_KEYS.has(c));
+	const nutritionResults = evaluateNutritionConstraints(constraints, totals);
+	const allergyViolations = evaluateAllergyViolations(constraints, meals);
 
-	if (nutritionConstraints.length === 0) {
+	const nutritionViolations = nutritionResults.filter((r) => !r.met);
+	const totalViolations = nutritionViolations.length + allergyViolations.length;
+	const allMet = totalViolations === 0;
+
+	if (
+		nutritionResults.length === 0 &&
+		constraints.filter((c) => !NUTRITION_KEYS.has(c)).length === 0
+	) {
 		return (
 			<Card>
 				<CardHeader>
@@ -136,16 +196,12 @@ export function ConstraintStatusCard({
 				</CardHeader>
 				<CardContent>
 					<p className="text-sm text-muted-foreground text-center py-6">
-						No nutrition constraints to evaluate.
+						No constraints to evaluate.
 					</p>
 				</CardContent>
 			</Card>
 		);
 	}
-
-	const results = evaluateConstraints(constraints, totals);
-	const violations = results.filter((r) => !r.met);
-	const allMet = violations.length === 0;
 
 	return (
 		<Card>
@@ -168,17 +224,17 @@ export function ConstraintStatusCard({
 						<>
 							<XCircle className="h-10 w-10" strokeWidth={1.5} />
 							<span className="font-semibold text-sm">
-								{violations.length} constraint
-								{violations.length > 1 ? "s" : ""} not met
+								{totalViolations} constraint
+								{totalViolations > 1 ? "s" : ""} not met
 							</span>
 						</>
 					)}
 				</div>
 
-				{/* Only show violation rows */}
-				{violations.length > 0 && (
+				{/* Nutrition violations */}
+				{nutritionViolations.length > 0 && (
 					<div className="space-y-2">
-						{violations.map((result) => (
+						{nutritionViolations.map((result) => (
 							<div
 								key={result.label}
 								className="flex items-start gap-2 p-2 rounded-md text-sm bg-destructive/5"
@@ -191,6 +247,28 @@ export function ConstraintStatusCard({
 											{result.detail}
 										</p>
 									)}
+								</div>
+							</div>
+						))}
+					</div>
+				)}
+
+				{/* Allergy violations */}
+				{allergyViolations.length > 0 && (
+					<div className="space-y-2">
+						{allergyViolations.map((v) => (
+							<div
+								key={`${v.allergyLabel}-${v.foodName}-${v.meal}`}
+								className="flex items-start gap-2 p-2 rounded-md text-sm bg-amber-50 border border-amber-200"
+							>
+								<AlertTriangle className="h-4 w-4 mt-0.5 text-amber-600 shrink-0" />
+								<div>
+									<span className="font-medium text-amber-800">
+										{v.allergyLabel} — allergen detected
+									</span>
+									<p className="text-xs text-amber-700 mt-0.5">
+										{v.foodName} in {v.meal}
+									</p>
 								</div>
 							</div>
 						))}

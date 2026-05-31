@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { dietaryConstraints } from "@/data/constraints";
 import { type Patient, usePatientStore } from "@/stores/storePatientData";
+import { getCurrentDietician } from "@/utils/signup";
 
 type AllergyKey = keyof typeof dietaryConstraints.allergies;
 
@@ -48,6 +49,9 @@ export function NewPatientForm() {
 				heightCm: Number(value.heightCm),
 				conditions: value.conditions,
 				allergies: value.allergies,
+				lastVisit: new Date().toISOString().split("T")[0],
+				role: "patient",
+				dieticianId: getCurrentDietician()?.email ?? "unknown",
 			};
 
 			if (currentPatient) {

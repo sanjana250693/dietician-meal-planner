@@ -1,129 +1,323 @@
+import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
+import {
+	loginSchema,
+	signupSchema,
+	specialisationOptions,
+	titleOptions,
+} from "@/utils/dietician-schema";
 import { login } from "@/utils/login";
-import { signupUsers } from "@/utils/signup";
-import { validateEmailAndPassword } from "@/utils/validateEmailAndPassword";
+import { signupDieticians } from "@/utils/signup";
 
 export default function RightSignupCard() {
-	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
 	const [isLogin, setIsLogin] = useState(false);
-	const [errors, setErrors] = useState({
-		email: "",
-		password: "",
+
+	const form = useForm({
+		defaultValues: {
+			fullname: "",
+			title: "",
+			specialisation: "",
+			license: "",
+			clinic: "",
+			email: "",
+			password: "",
+			phonenumber: "+45",
+		},
+
+		validators: {
+			onSubmit: ({ value }) => {
+				const schema = isLogin ? loginSchema : signupSchema;
+				const result = schema.safeParse(value);
+
+				if (!result.success) {
+					const fieldErrors = result.error.flatten().fieldErrors;
+
+					const formattedErrors: Record<string, string> = {};
+
+					for (const key in fieldErrors) {
+						const msgs = fieldErrors[key as keyof typeof fieldErrors];
+						if (msgs && msgs.length > 0) {
+							formattedErrors[key] = msgs[0]; // 👈 ONLY FIRST ERROR
+						}
+					}
+					return {
+						fields: formattedErrors, // ✅ THIS is what TanStack expects
+					};
+				}
+				return undefined;
+			},
+		},
+
+		onSubmit: async ({ value }) => {
+			try {
+				if (isLogin) {
+					const res = await login(value.email, value.password);
+					if (res.success) window.location.href = "/home";
+				} else {
+					const res = await signupDieticians({
+						fullname: value.fullname,
+						title: value.title,
+						specialisation: value.specialisation,
+						license: value.license,
+						clinic: value.clinic,
+						phonenumber: value.phonenumber,
+						email: value.email,
+						password: value.password,
+						role: "dietitian",
+					});
+
+					if (res.success) {
+						const loginRes = await login(value.email, value.password);
+						if (loginRes.success) window.location.href = "/home";
+					}
+				}
+			} finally {
+				form.reset();
+			}
+		},
 	});
-
-	const handleSubmit = () => {
-		if (!email || !password) {
-			alert("Fill all fields");
-			return;
-		}
-		const { errors: updatedErrors, isValid } = validateEmailAndPassword(
-			email,
-			password,
-			errors,
-		);
-		setErrors(updatedErrors);
-		if (!isValid) {
-			alert("Enter valid email and password (min 6 chars)");
-			setIsLogin(false);
-			return;
-		}
-
-		if (isLogin) {
-			// 🔐 LOGIN
-			const res = login(email, password);
-
-			if (res.success) {
-				window.location.href = "/home"; // 👉 redirect to home after login
-			} else {
-				alert("Invalid credentials ❌");
-				setErrors({
-					email: "Check your email",
-					password: "Check your password",
-				});
-			}
-		} else {
-			// 📝 SIGNUP
-			const res = signupUsers({
-				email,
-				password,
-			});
-
-			if (res.success) {
-				setIsLogin(true); // 👉 switch to login after signup
-			} else {
-				alert(res.message);
-				setErrors({
-					email: res.message.includes("email") ? res.message : "",
-					password: res.message.includes("password") ? res.message : "",
-				});
-			}
-		}
-	};
 
 	return (
 		<div className="flex flex-1 items-center justify-center bg-gray-50 p-6">
 			<div className="w-full max-w-md bg-white shadow-lg rounded-xl p-8 space-y-6">
-				{/* Title */}
-				<h2 className="text-2xl font-semibold text-center">
-					{isLogin ? "Welcome Back 👋" : "Create Account ✨"}
-				</h2>
-
-				{/* Email */}
-				<div>
-					<input
-						type="email"
-						placeholder="Email"
-						className={`w-full border px-3 py-2 rounded-md ${
-							errors.email ? "border-red-500" : ""
-						}`}
-						value={email}
-						onChange={(e) => setEmail(e.target.value)}
-					/>
-					{errors.email && (
-						<p className="text-sm text-red-500 mt-1">{errors.email}</p>
-					)}
-				</div>
-
-				{/* Password */}
-				<div>
-					<input
-						type="password"
-						placeholder="Password"
-						className={`w-full border px-3 py-2 rounded-md ${
-							errors.password ? "border-red-500" : ""
-						}`}
-						value={password}
-						onChange={(e) => setPassword(e.target.value)}
-					/>
-					{errors.password && (
-						<p className="text-sm text-red-500 mt-1">{errors.password}</p>
-					)}
-				</div>
-
-				{/* Button */}
-				<button
-					onClick={handleSubmit}
-					className="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700"
-				>
-					{isLogin ? "Login" : "Sign Up"}
-				</button>
-
 				{/* Toggle */}
-				<p className="text-center text-sm text-gray-500">
+				<p className="text-center text-gray-500">
 					{isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
 					<span
 						className="text-green-600 cursor-pointer hover:underline"
 						onClick={() => {
-							setIsLogin(!isLogin);
-							setErrors({ email: "", password: "" });
-							setEmail("");
-							setPassword("");
+							setIsLogin((prev) => !prev);
+							setTimeout(() => {
+								form.reset(); // ✅ reset AFTER state update
+							}, 0);
 						}}
 					>
 						{isLogin ? "Sign up" : "Login"}
 					</span>
 				</p>
+				{/* Main Title */}
+				<h2 className="text-2xl font-semibold text-center">
+					{isLogin ? "Welcome Back 👋" : "Create Account ✨"}
+				</h2>
+
+				<form
+					onSubmit={(e) => {
+						e.preventDefault();
+						form.handleSubmit();
+					}}
+					className="space-y-4"
+				>
+					{/* Fullname (only signup) */}
+					{!isLogin && (
+						<form.Field name="fullname">
+							{(field) => {
+								const error = field.state.meta.errors?.[0];
+								error;
+								return (
+									<div>
+										<label className="block text-sm font-medium text-gray-700 mb-1">
+											Full Name
+										</label>
+										<input
+											value={field.state.value}
+											onChange={(e) => field.handleChange(e.target.value)}
+											className="w-full border px-3 py-2 rounded-md"
+										/>
+										{error && <p className="text-red-500 text-sm">{error}</p>}
+									</div>
+								);
+							}}
+						</form.Field>
+					)}
+					{/* TITLE (only signup) */}
+					{!isLogin && (
+						<form.Field name="title">
+							{(field) => {
+								const error = field.state.meta.errors?.[0];
+								return (
+									<div>
+										<label className="block text-sm font-medium text-gray-700 mb-1">
+											Title
+										</label>
+										<select
+											value={field.state.value}
+											onChange={(e) => field.handleChange(e.target.value)}
+											className="w-full border px-3 py-2 rounded-md bg-white text-gray-900 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-green-500"
+										>
+											<option value="">Select title</option>
+											{titleOptions.map((t) => (
+												<option key={t} value={t}>
+													{t}
+												</option>
+											))}
+										</select>
+										{error && <p className="text-red-500 text-sm">{error}</p>}
+									</div>
+								);
+							}}
+						</form.Field>
+					)}
+
+					{/* SPECIALISATION (only signup) */}
+					{!isLogin && (
+						<form.Field name="specialisation">
+							{(field) => {
+								const error = field.state.meta.errors?.[0];
+								return (
+									<div>
+										<label className="block text-sm font-medium text-gray-700 mb-1">
+											Specialisation
+										</label>
+										<select
+											value={field.state.value}
+											onChange={(e) => field.handleChange(e.target.value)}
+											className="w-full border px-3 py-2 rounded-md bg-white text-gray-900 text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-green-500"
+										>
+											<option value="">Select specialisation</option>
+											{specialisationOptions.map((s) => (
+												<option key={s} value={s}>
+													{s}
+												</option>
+											))}
+										</select>
+										{error && <p className="text-red-500 text-sm">{error}</p>}
+									</div>
+								);
+							}}
+						</form.Field>
+					)}
+
+					{/* LICENSE (only signup) */}
+					{!isLogin && (
+						<form.Field name="license">
+							{(field) => {
+								const error = field.state.meta.errors?.[0];
+								return (
+									<div>
+										<label className="block text-sm font-medium text-gray-700 mb-1">
+											License Number
+										</label>
+										<input
+											value={field.state.value}
+											onChange={(e) => field.handleChange(e.target.value)}
+											className="w-full border px-3 py-2 rounded-md"
+										/>
+										{error && <p className="text-red-500 text-sm">{error}</p>}
+									</div>
+								);
+							}}
+						</form.Field>
+					)}
+
+					{/* CLINIC (only signup) */}
+					{!isLogin && (
+						<form.Field name="clinic">
+							{(field) => {
+								const error = field.state.meta.errors?.[0];
+								return (
+									<div>
+										<label className="block text-sm font-medium text-gray-700 mb-1">
+											Clinic Name
+										</label>
+										<input
+											value={field.state.value}
+											onChange={(e) => field.handleChange(e.target.value)}
+											className="w-full border px-3 py-2 rounded-md"
+										/>
+										{error && <p className="text-red-500 text-sm">{error}</p>}
+									</div>
+								);
+							}}
+						</form.Field>
+					)}
+
+					{/* PHONE (only signup) */}
+					{!isLogin && (
+						<form.Field name="phonenumber">
+							{(field) => {
+								const error = field.state.meta.errors?.[0];
+								return (
+									<div>
+										<label className="block text-sm font-medium text-gray-700 mb-1">
+											Phone Number
+										</label>
+										<div className="flex items-center border rounded-md px-3">
+											<span className="text-gray-500 select-none">+45</span>
+
+											<input
+												value={field.state.value.replace("+45", "")}
+												onChange={(e) => {
+													const digits = e.target.value
+														.replace(/\D/g, "")
+														.slice(0, 8);
+													field.handleChange("+45" + digits);
+												}}
+												className="flex-1 py-2 outline-none"
+											/>
+										</div>
+
+										{error && <p className="text-red-500 text-sm">{error}</p>}
+									</div>
+								);
+							}}
+						</form.Field>
+					)}
+
+					{/* EMAIL */}
+					<form.Field name="email">
+						{(field) => {
+							const error = field.state.meta.errors?.[0];
+							return (
+								<div>
+									<label className="block text-sm font-medium text-gray-700 mb-1">
+										Email
+									</label>
+									<input
+										value={field.state.value}
+										onChange={(e) => field.handleChange(e.target.value)}
+										className="w-full border px-3 py-2 rounded-md"
+									/>
+									{error && <p className="text-red-500 text-sm">{error}</p>}
+								</div>
+							);
+						}}
+					</form.Field>
+
+					{/* PASSWORD */}
+					<form.Field name="password">
+						{(field) => {
+							const error = field.state.meta.errors?.[0];
+							return (
+								<div>
+									<label className="block text-sm font-medium text-gray-700 mb-1">
+										Password
+									</label>
+									<input
+										type="password"
+										value={field.state.value}
+										onChange={(e) => field.handleChange(e.target.value)}
+										className="w-full border px-3 py-2 rounded-md"
+									/>
+									{error && <p className="text-red-500 text-sm">{error}</p>}
+								</div>
+							);
+						}}
+					</form.Field>
+					{/* SUBMIT */}
+					<form.Subscribe
+						selector={(state) => [state.canSubmit, state.isSubmitting]}
+					>
+						{([canSubmit, isSubmitting]) => (
+							<button
+								type="submit"
+								disabled={isSubmitting || !canSubmit}
+								className="w-full bg-green-600 text-white py-2 rounded disabled:bg-gray-400"
+							>
+								{isSubmitting ? "Processing..." : isLogin ? "Login" : "Sign Up"}
+							</button>
+						)}
+					</form.Subscribe>
+				</form>
 			</div>
 		</div>
 	);
