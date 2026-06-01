@@ -23,7 +23,7 @@ export function MealSummaryMainCard({
 		violations.some((v) => v.meal?.toLowerCase() === mealName.toLowerCase());
 
 	return (
-		<div className="bg-white border border-gray-200 rounded-xl p-6 flex flex-col gap-4">
+		<div className="bg-card border border-border rounded-xl p-6 flex flex-col gap-4">
 			{/* Day label */}
 			<div className="text-lg font-semibold">{activeDayLabel}</div>
 

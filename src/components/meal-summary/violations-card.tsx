@@ -148,7 +148,7 @@ export function ViolationsCard({
 	const allClear = totalCount === 0;
 
 	return (
-		<div className="bg-white border border-gray-200 rounded-xl p-6 flex flex-col gap-2">
+		<div className="bg-card border border-border rounded-xl p-6 flex flex-col gap-2">
 			<h2 className="font-semibold text-lg mb-2">Violations</h2>
 
 			{allClear ? (

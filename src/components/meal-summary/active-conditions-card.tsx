@@ -10,7 +10,7 @@ export function ActiveConditionsCard({
 	getLabel,
 }: Props) {
 	return (
-		<div className=" bg-white border border-gray-200 rounded-xl p-6 flex flex-col gap-2">
+		<div className=" bg-card border border-border rounded-xl p-6 flex flex-col gap-2">
 			<h2 className="font-semibold text-lg mb-4">Active Conditions</h2>
 			{conditions.length > 0 || allergies.length > 0 ? (
 				<div className="flex flex-wrap gap-2 mt-1">
