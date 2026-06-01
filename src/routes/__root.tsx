@@ -11,8 +11,10 @@ function RootLayout() {
 	return (
 		<>
 			<Header />
-			<main>
-				<Outlet />
+			<main className="min-h-screen bg-muted/40">
+				<div className="max-w-5xl mx-auto px-6 py-8">
+					<Outlet />
+				</div>
 			</main>
 			<TanStackRouterDevtools position="bottom-right" />
 			<ReactQueryDevtools initialIsOpen={false} />

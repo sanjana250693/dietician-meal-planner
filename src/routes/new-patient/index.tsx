@@ -8,7 +8,7 @@ export const Route = createFileRoute("/new-patient/")({
 
 function CreateNewPatient() {
 	return (
-		<div className="max-w-3xl mx-auto p-6">
+		<div>
 			<PageHeader
 				backLink={{ label: "Back to Home", to: "/home" }}
 				title="Create Patient"

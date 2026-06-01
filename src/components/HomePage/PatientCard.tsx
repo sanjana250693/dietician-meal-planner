@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { ChevronRight, Pencil } from "lucide-react";
+import { ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { dietaryConstraints } from "@/data/constraints";
 import type { Patient } from "@/stores/storePatientData";
 import { usePatientStore } from "@/stores/storePatientData";
@@ -34,7 +34,7 @@ function allergyLabel(key: string): string {
 	);
 }
 
-export default function PatientCard({ patient, onDelete: _onDelete }: Props) {
+export default function PatientCard({ patient, onDelete }: Props) {
 	const navigate = useNavigate();
 	const setPatient = usePatientStore((state) => state.setPatient);
 
@@ -47,6 +47,11 @@ export default function PatientCard({ patient, onDelete: _onDelete }: Props) {
 		e.stopPropagation();
 		setPatient(patient);
 		navigate({ to: "/new-patient" });
+	}
+
+	function handleDeleteClick(e: React.MouseEvent) {
+		e.stopPropagation();
+		onDelete(patient.id);
 	}
 
 	return (
@@ -100,6 +105,16 @@ export default function PatientCard({ patient, onDelete: _onDelete }: Props) {
 					</div>
 				)}
 			</div>
+
+			{/* Delete button */}
+			<button
+				type="button"
+				onClick={handleDeleteClick}
+				aria-label={`Delete ${patient.patientName}`}
+				className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+			>
+				<Trash2 className="h-3.5 w-3.5" />
+			</button>
 
 			{/* Chevron */}
 			<ChevronRight className="h-4 w-4 text-muted-foreground shrink-0 group-hover:text-foreground transition-colors" />

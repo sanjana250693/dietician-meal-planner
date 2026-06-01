@@ -20,7 +20,11 @@ export function signupDieticians(newDietician: Dietician): {
 	const exists = dieticians.find((d) => d.email === newDietician.email);
 
 	if (exists) {
-		return { success: false, message: "Dietician already exists ❌" };
+		return {
+			success: false,
+			message:
+				"An account with this email address already exists. Please log in using your existing account, or use a different email address to create a new account.",
+		};
 	}
 
 	dieticians.push(newDietician);
