@@ -101,7 +101,7 @@ export function MealSummaryMainCard({
 								return (
 									<div
 										key={item.food.id}
-										className="bg-gray-50 rounded-lg px-4 py-2 flex items-center justify-between"
+										className="bg-green-50 rounded-lg px-4 py-2 flex items-center justify-between"
 									>
 										<div className="flex flex-col items-start">
 											<span>{food.name}</span>
@@ -141,7 +141,7 @@ export function MealSummaryMainCard({
 								return (
 									<div
 										key={item.food.id}
-										className="bg-gray-50 rounded-lg px-4 py-2 flex items-center justify-between"
+										className="bg-green-50 rounded-lg px-4 py-2 flex items-center justify-between"
 									>
 										<div className="flex flex-col items-start">
 											<span>{food.name}</span>
@@ -181,7 +181,7 @@ export function MealSummaryMainCard({
 								return (
 									<div
 										key={item.food.id}
-										className="bg-gray-50 rounded-lg px-4 py-2 flex items-center justify-between"
+										className="bg-green-50 rounded-lg px-4 py-2 flex items-center justify-between"
 									>
 										<div className="flex flex-col items-start">
 											<span>{food.name}</span>
@@ -221,7 +221,7 @@ export function MealSummaryMainCard({
 								return (
 									<div
 										key={item.food.id}
-										className="bg-gray-50 rounded-lg px-4 py-2 flex items-center justify-between"
+										className="bg-green-50 rounded-lg px-4 py-2 flex items-center justify-between"
 									>
 										<div className="flex flex-col items-start">
 											<span>{food.name}</span>

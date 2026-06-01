@@ -17,7 +17,7 @@ export function ActiveConditionsCard({
 					{conditions?.map((condition) => (
 						<span
 							key={condition}
-							className="bg-gray-100 text-gray-700 rounded px-2 py-1 text-sm"
+							className="bg-green-50 text-gray-700 rounded px-2 py-1 text-sm"
 						>
 							{getLabel(condition)}
 						</span>
@@ -25,7 +25,7 @@ export function ActiveConditionsCard({
 					{allergies?.map((allergy) => (
 						<span
 							key={allergy}
-							className="bg-gray-100 text-gray-700 rounded px-2 py-1 text-sm"
+							className="bg-green-50 text-gray-700 rounded px-2 py-1 text-sm"
 						>
 							{getLabel(allergy)}
 						</span>

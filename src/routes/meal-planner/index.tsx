@@ -121,7 +121,7 @@ export function DaySelector({
 								className={[
 									"absolute -top-1.5 -right-1.5 inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full text-[10px] font-semibold",
 									isActive
-										? "bg-primary-foreground text-primary"
+										? "bg-green-600 text-white"
 										: "bg-primary text-primary-foreground",
 								].join(" ")}
 							>
@@ -191,7 +191,7 @@ function MealPlanner() {
 
 			{/* Day selector */}
 			<div className="mb-6">
-				<p className="text-sm text-muted-foreground mb-2">Select day</p>
+				<p className="text-base font-semibold mb-3">Select day</p>
 				<DaySelector
 					activeDay={activeDay}
 					setActiveDay={setActiveDay}

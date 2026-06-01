@@ -312,18 +312,18 @@ export function AddFoodsCard({
 						value={activeMeal}
 						onValueChange={(v) => setActiveMeal(v as MealType)}
 					>
-						<TabsList className="grid w-full grid-cols-4">
+						<TabsList className="grid w-full grid-cols-4 bg-green-50 border-green-200">
 							{MEAL_TABS.map((tab) => {
 								const count = meals[tab.value].length;
 								return (
 									<TabsTrigger
 										key={tab.value}
 										value={tab.value}
-										className="gap-2"
+										className="gap-2 data-active:bg-green-700 data-active:text-white"
 									>
 										{tab.label}
 										{count > 0 && (
-											<span className="inline-flex items-center justify-center h-5 min-w-5 px-1.5 rounded-full bg-muted text-xs font-medium">
+											<span className="inline-flex items-center justify-center h-5 min-w-5 px-1.5 rounded-full bg-green-600 text-white text-xs font-medium">
 												{count}
 											</span>
 										)}

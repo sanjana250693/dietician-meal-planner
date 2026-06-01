@@ -52,7 +52,7 @@ export function ConstraintThresholdsCard({
 							return (
 								<div
 									key={key}
-									className={`rounded-lg p-3 flex flex-col items-center text-center ${isConflict ? "bg-yellow-100" : "bg-gray-50"}`}
+									className={`rounded-lg p-3 flex flex-col items-center text-center ${isConflict ? "bg-yellow-100" : "bg-green-50"}`}
 								>
 									<div className="text-gray-500 text-sm mb-1 flex items-center gap-1">
 										{isConflict && (

@@ -81,7 +81,7 @@ function MealSummary() {
 			/>
 
 			<div className="mb-6">
-				<p className="text-sm text-muted-foreground mb-2">Select day</p>
+				<p className="text-base font-semibold mb-3">Select day</p>
 				<DaySelector
 					activeDay={activeDay}
 					setActiveDay={setActiveDay}
