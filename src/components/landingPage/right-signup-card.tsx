@@ -62,7 +62,12 @@ export default function RightSignupCard() {
 			try {
 				if (isLogin) {
 					const res = await login(value.email, value.password);
-					if (res.success) window.location.href = "/home";
+					if (res.success) {
+						window.location.href = "/home";
+					} else {
+						setErrorMessage("Invalid email or password. Please try again.");
+						return;
+					}
 				} else {
 					const res = await signupDieticians({
 						fullname: value.fullname,

@@ -11,15 +11,15 @@ import { usePatientStore } from "@/stores/storePatientData";
 import { exportMealPlan } from "@/utils/exportMealPlan";
 import { mergePatientConstraints } from "@/utils/foodEvaluator";
 import { isAuthenticated } from "@/utils/signup";
-import { constraintMeta } from "../../utils/constraintMeta";
-import { calcDailyTotals, DaySelector } from "../meal-planner";
-import { ActiveConditionsCard } from "./-active-conditions-card";
-import { ConstraintThresholdsCard } from "./-constraint-thresholds-card";
-import { MealSummaryMainCard } from "./-meal-summary-main-card";
+import { ActiveConditionsCard } from "../../components/meal-summary/active-conditions-card";
+import { ConstraintThresholdsCard } from "../../components/meal-summary/constraint-thresholds-card";
+import { MealSummaryMainCard } from "../../components/meal-summary/meal-summary-main-card";
 import {
 	evaluateConditionViolations,
 	ViolationsCard,
-} from "./-violations-card";
+} from "../../components/meal-summary/violations-card";
+import { constraintMeta } from "../../utils/constraintMeta";
+import { calcDailyTotals, DaySelector } from "../meal-planner";
 
 export const Route = createFileRoute("/meal-summary/")({
 	beforeLoad: () => {

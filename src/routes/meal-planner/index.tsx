@@ -8,6 +8,7 @@ import {
 import { AddFoodsCard } from "@/components/meal-planner/add-foods-card";
 import { ConstraintStatusCard } from "@/components/meal-planner/constraint-status-card";
 import { DailyTotalsCard } from "@/components/meal-planner/daily-totals-card";
+import { Button } from "@/components/ui/button";
 import {
 	type DayKey,
 	useMealPlanStore,
@@ -140,9 +141,11 @@ export function DaySelector({
 function MealPlanner() {
 	const navigate = useNavigate();
 	const currentPatient = usePatientStore((state) => state.currentPatient);
-	const { getWeekPlan, getDayMeals, setDayMeals } = useMealPlanStore();
+	const { getWeekPlan, getDayMeals, setDayMeals, resetWeek } =
+		useMealPlanStore();
 
 	const [activeDay, setActiveDay] = useState<DayKey>("mon");
+	const [confirmingReset, setConfirmingReset] = useState(false);
 	const [constraints, setConstraints] = useState<DietaryConstraint[]>([
 		...(currentPatient?.conditions ?? []),
 		...(currentPatient?.allergies ?? []),
@@ -178,16 +181,62 @@ function MealPlanner() {
 
 	return (
 		<div className="max-w-6xl mx-auto p-6">
-			<PageHeader
-				backLink={{ label: "Back to Patient Profile", to: "/new-patient" }}
-				title="Weekly Meal Planner"
-				subtitle={subtitle}
-				action={{
-					label: "Save & Review Plan",
-					icon: "save",
-					onClick: () => navigate({ to: "/meal-summary" }),
-				}}
-			/>
+			<div className="flex items-start justify-between gap-3">
+				<PageHeader
+					backLink={{ label: "Back to Patient Profile", to: "/new-patient" }}
+					title="Weekly Meal Planner"
+					subtitle={subtitle}
+				/>
+				<div className="flex items-center gap-2 shrink-0 mt-8">
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						className="border-destructive/40 text-destructive hover:bg-destructive/10"
+						onClick={() => setConfirmingReset(true)}
+					>
+						New Week
+					</Button>
+					<Button
+						type="button"
+						size="sm"
+						onClick={() => navigate({ to: "/meal-summary" })}
+					>
+						Save & Review Plan
+					</Button>
+				</div>
+			</div>
+
+			{/* Confirmation banner */}
+			{confirmingReset && (
+				<div className="mb-4 flex items-center justify-between gap-4 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm">
+					<span className="text-destructive font-medium">
+						This will clear all meals for every day. Are you sure?
+					</span>
+					<div className="flex gap-2 shrink-0">
+						<Button
+							type="button"
+							variant="destructive"
+							size="sm"
+							onClick={() => {
+								resetWeek(patientId);
+								setActiveDay("mon");
+								setConfirmingReset(false);
+							}}
+						>
+							Yes, clear plan
+						</Button>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() => setConfirmingReset(false)}
+						>
+							Cancel
+						</Button>
+					</div>
+				</div>
+			)}
 
 			{/* Day selector */}
 			<div className="mb-6">

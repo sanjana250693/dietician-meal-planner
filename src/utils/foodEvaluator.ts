@@ -1,7 +1,6 @@
 import { getNutrient, USDA_NUTRIENT_MAP, type USDAFood } from "@/api/usda";
-
+import type { MergedNutrient } from "@/components/meal-summary/constraint-thresholds-card";
 import { dietaryConstraints } from "@/data/constraints";
-import type { MergedNutrient } from "@/routes/meal-summary/-constraint-thresholds-card";
 
 export type PatientProfile = {
 	conditions: string[];

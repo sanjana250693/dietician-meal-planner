@@ -2,8 +2,8 @@ import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { dietaryConstraints } from "@/lib/constraints";
 import { constraintMeta } from "@/utils/constraintMeta";
 import { formatNumber } from "@/utils/formatNumber";
-import type { MealPlan } from "../meal-planner";
-import type { MergedNutrient } from "./-constraint-thresholds-card";
+import type { MealPlan } from "../../routes/meal-planner";
+import type { MergedNutrient } from "./constraint-thresholds-card";
 
 export type Violation = {
 	key: string;
