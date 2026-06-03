@@ -31,49 +31,49 @@ export function MealSummaryMainCard({
 			<div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
 				<div className="bg-slate-50 rounded-xl p-4 flex flex-col items-start">
 					<div className="text-slate-600 text-sm font-medium">Calories</div>
-					<div className="font-bold text-2xl">
+					<div className="font-bold text-xl">
 						{formatNumber(dailyTotals.calories_kcal)}
 					</div>
 				</div>
 				<div className="bg-blue-50 rounded-xl p-4 flex flex-col items-start">
 					<div className="text-blue-900 text-sm font-medium">Carbs</div>
-					<div className="font-bold text-2xl">
+					<div className="font-bold text-xl">
 						{formatNumber(dailyTotals.carbs_g)}g
 					</div>
 				</div>
 				<div className="bg-purple-50 rounded-xl p-4 flex flex-col items-start">
 					<div className="text-purple-900 text-sm font-medium">Protein</div>
-					<div className="font-bold text-2xl">
+					<div className="font-bold text-xl">
 						{formatNumber(dailyTotals.protein_g)}g
 					</div>
 				</div>
 				<div className="bg-red-50 rounded-xl p-4 flex flex-col items-start">
 					<div className="text-red-900 text-sm font-medium">Fat</div>
-					<div className="font-bold text-2xl">
+					<div className="font-bold text-xl">
 						{formatNumber(dailyTotals.fat_g)}g
 					</div>
 				</div>
 				<div className="bg-orange-50 rounded-xl p-4 flex flex-col items-start">
 					<div className="text-orange-900 text-sm font-medium">Potassium</div>
-					<div className="font-bold text-2xl">
+					<div className="font-bold text-xl">
 						{formatNumber(dailyTotals.potassium_mg)}mg
 					</div>
 				</div>
 				<div className="bg-pink-50 rounded-xl p-4 flex flex-col items-start">
 					<div className="text-pink-900 text-sm font-medium">Sodium</div>
-					<div className="font-bold text-2xl">
+					<div className="font-bold text-xl">
 						{formatNumber(dailyTotals.sodium_mg)}mg
 					</div>
 				</div>
 				<div className="bg-amber-50 rounded-xl p-4 flex flex-col items-start">
 					<div className="text-amber-900 text-sm font-medium">Phosphorus</div>
-					<div className="font-bold text-2xl">
+					<div className="font-bold text-xl">
 						{formatNumber(dailyTotals.phosphorus_mg)}mg
 					</div>
 				</div>
 				<div className="bg-green-50 rounded-xl p-4 flex flex-col items-start">
 					<div className="text-green-900 text-sm font-medium">Fiber</div>
-					<div className="font-bold text-2xl">
+					<div className="font-bold text-xl">
 						{formatNumber(dailyTotals.fiber_g)}g
 					</div>
 				</div>

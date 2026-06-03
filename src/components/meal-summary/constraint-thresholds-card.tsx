@@ -66,11 +66,15 @@ export function ConstraintThresholdsCard({
 										{meta.label}
 									</div>
 									<div className="font-bold text-md">
-										{minValue != null && value != null
-											? `${minValue}–${value}`
-											: minValue != null
+										{minValue === 0
+											? `≤${value}`
+											: value === Infinity
 												? `≥${minValue}`
-												: `≤${value}`}
+												: minValue != null && value != null
+													? `${minValue}–${value}`
+													: minValue != null
+														? `≥${minValue}`
+														: `≤${value}`}
 										{unit}
 									</div>
 								</div>
