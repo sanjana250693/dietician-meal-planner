@@ -9,6 +9,7 @@ export type USDAFood = {
 	fdcId: number;
 	description: string;
 	brandName?: string;
+	foodCategory?: string;
 	foodNutrients: USDANutrient[];
 };
 

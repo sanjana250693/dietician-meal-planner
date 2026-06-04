@@ -312,6 +312,10 @@ export const dietaryConstraints = {
 				"groundnut",
 				"arachis oil",
 			],
+			safe_categories: [
+				"Vegetables and Vegetable Products",
+				"Fruits and Fruit Juices",
+			],
 		},
 		tree_nut: {
 			display_name: "Tree Nut Allergy",
@@ -326,6 +330,10 @@ export const dietaryConstraints = {
 				"brazil nut",
 				"chestnut",
 				"pine nut",
+			],
+			safe_categories: [
+				"Vegetables and Vegetable Products",
+				"Fruits and Fruit Juices",
 			],
 		},
 		gluten: {
@@ -346,6 +354,13 @@ export const dietaryConstraints = {
 				"farro",
 				"seitan",
 			],
+			safe_categories: [
+				"Vegetables and Vegetable Products",
+				"Fruits and Fruit Juices",
+				"Beef Products",
+				"Poultry Products",
+				"Finfish and Shellfish Products",
+			],
 		},
 		lactose: {
 			display_name: "Lactose Intolerance",
@@ -361,6 +376,13 @@ export const dietaryConstraints = {
 				"ice cream",
 				"custard",
 			],
+			safe_categories: [
+				"Vegetables and Vegetable Products",
+				"Fruits and Fruit Juices",
+				"Beef Products",
+				"Poultry Products",
+				"Finfish and Shellfish Products",
+			],
 		},
 		egg: {
 			display_name: "Egg Allergy",
@@ -373,6 +395,11 @@ export const dietaryConstraints = {
 				"lysozyme",
 				"mayonnaise",
 				"meringue",
+			],
+			safe_categories: [
+				"Vegetables and Vegetable Products",
+				"Fruits and Fruit Juices",
+				"Legumes and Legume Products",
 			],
 		},
 		shellfish: {
@@ -387,6 +414,12 @@ export const dietaryConstraints = {
 				"mussel",
 				"oyster",
 				"scallop",
+			],
+			safe_categories: [
+				"Vegetables and Vegetable Products",
+				"Fruits and Fruit Juices",
+				"Beef Products",
+				"Poultry Products",
 			],
 		},
 		fish: {
@@ -406,6 +439,13 @@ export const dietaryConstraints = {
 				"fish sauce",
 				"fish oil",
 			],
+			safe_categories: [
+				"Vegetables and Vegetable Products",
+				"Fruits and Fruit Juices",
+				"Beef Products",
+				"Poultry Products",
+				"Dairy and Egg Products",
+			],
 		},
 		soy: {
 			display_name: "Soy Allergy",
@@ -420,6 +460,14 @@ export const dietaryConstraints = {
 				"soy sauce",
 				"soy milk",
 				"soy lecithin",
+			],
+			safe_categories: [
+				"Vegetables and Vegetable Products",
+				"Fruits and Fruit Juices",
+				"Beef Products",
+				"Poultry Products",
+				"Dairy and Egg Products",
+				"Finfish and Shellfish Products",
 			],
 		},
 	},

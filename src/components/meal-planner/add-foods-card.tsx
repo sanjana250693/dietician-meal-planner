@@ -97,6 +97,7 @@ export function AddFoodsCard({
 			food: {
 				id: food.fdcId,
 				name: food.description,
+				foodCategory: food.foodCategory,
 				calories_kcal: getNutrient(food, USDA_NUTRIENT_MAP.calories),
 				carbs_g: getNutrient(food, USDA_NUTRIENT_MAP.carbs),
 				protein_g: getNutrient(food, USDA_NUTRIENT_MAP.protein),

@@ -72,17 +72,43 @@ export function violatesAllergy(
 		${food.brandName ?? ""}
 	`.toLowerCase();
 
+	const foodCategory = food.foodCategory ?? "";
+
 	for (const allergyKey of allergyKeys) {
 		const allergy = dietaryConstraints.allergies[allergyKey];
 
 		if (!allergy) continue;
 
+		const hasCategoryInfo = foodCategory.trim().length > 0;
+
+		const isInSafeCategory =
+			hasCategoryInfo &&
+			"safe_categories" in allergy &&
+			Array.isArray(allergy.safe_categories) &&
+			allergy.safe_categories.some((cat: string) =>
+				foodCategory.toLowerCase().includes(cat.toLowerCase()),
+			);
+
+		// Only use aggressive substring when category is known AND not safe
+		// If category is missing, default to word boundary to avoid false positives
+		const useAggressiveMatch = hasCategoryInfo && !isInSafeCategory;
+
 		for (const term of allergy.exclude_terms) {
-			if (searchText.includes(term.toLowerCase())) {
-				return {
-					blocked: true,
-					reason: `Contains ${term}`,
-				};
+			const termLower = term.toLowerCase();
+
+			if (useAggressiveMatch) {
+				// Known unsafe category — aggressive substring match
+				// catches "egg" inside "eggnog", compound terms in baked goods etc.
+				if (searchText.includes(termLower)) {
+					return { blocked: true, reason: `Contains ${term}` };
+				}
+			} else {
+				// Safe category OR unknown category — strict word boundary only
+				// prevents "eggplant" being blocked for egg allergy
+				const pattern = new RegExp(`\\b${termLower}\\b`, "i");
+				if (pattern.test(searchText)) {
+					return { blocked: true, reason: `Contains ${term}` };
+				}
 			}
 		}
 	}

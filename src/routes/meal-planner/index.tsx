@@ -36,6 +36,7 @@ export type SelectedFood = {
 	food: {
 		id: number;
 		name: string;
+		foodCategory?: string;
 		calories_kcal: number;
 		carbs_g: number;
 		protein_g: number;

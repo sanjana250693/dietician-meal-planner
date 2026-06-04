@@ -156,14 +156,39 @@ function evaluateAllergyViolations(
 		for (const [mealName, items] of Object.entries(meals)) {
 			for (const item of items) {
 				const searchText = item.food.name.toLowerCase();
+				const foodCategory = item.food.foodCategory ?? "";
+				const hasCategoryInfo = foodCategory.trim().length > 0;
+
+				const isInSafeCategory =
+					hasCategoryInfo &&
+					"safe_categories" in allergy &&
+					Array.isArray(allergy.safe_categories) &&
+					allergy.safe_categories.some((cat: string) =>
+						foodCategory.toLowerCase().includes(cat.toLowerCase()),
+					);
+
+				const useAggressiveMatch = hasCategoryInfo && !isInSafeCategory;
+
 				for (const term of allergy.exclude_terms) {
-					if (searchText.includes(term.toLowerCase())) {
+					const termLower = term.toLowerCase();
+					let matched = false;
+
+					if (useAggressiveMatch) {
+						// Known unsafe category — aggressive substring
+						matched = searchText.includes(termLower);
+					} else {
+						// Safe category OR unknown — strict word boundary only
+						const pattern = new RegExp(`\\b${termLower}\\b`, "i");
+						matched = pattern.test(searchText);
+					}
+
+					if (matched) {
 						violations.push({
 							allergyLabel,
 							foodName: item.food.name,
 							meal: mealName,
 						});
-						break; // one violation per food per allergy is enough
+						break;
 					}
 				}
 			}
