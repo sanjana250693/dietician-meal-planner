@@ -71,12 +71,7 @@ function MealSummary() {
 					label: "Export Plan",
 					icon: "export",
 					onClick: () =>
-						exportMealPlan(
-							weekPlan,
-							currentPatient.patientName,
-							currentPatientInfo,
-							today,
-						),
+						exportMealPlan(weekPlan, currentPatient.patientName, today),
 				}}
 			/>
 

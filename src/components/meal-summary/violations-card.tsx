@@ -3,6 +3,7 @@ import { dietaryConstraints } from "@/lib/constraints";
 import { constraintMeta } from "@/utils/constraintMeta";
 import { formatNumber } from "@/utils/formatNumber";
 import type { MealPlan } from "../../routes/meal-planner";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import type { MergedNutrient } from "./constraint-thresholds-card";
 
 export type Violation = {
@@ -148,48 +149,51 @@ export function ViolationsCard({
 	const allClear = totalCount === 0;
 
 	return (
-		<div className="bg-card border border-border rounded-xl p-6 flex flex-col gap-2">
-			<h2 className="font-semibold text-lg mb-2">Violations</h2>
-
-			{allClear ? (
-				<div className="flex items-center gap-2 text-green-600">
-					<CheckCircle2 className="w-5 h-5" />
-					<span className="font-medium">No violations</span>
-				</div>
-			) : (
-				<div className="flex flex-col gap-2">
-					<div className="flex items-center gap-2 text-red-600">
-						<XCircle className="w-5 h-5" />
-						<span className="font-medium">
-							{totalCount} violation{totalCount !== 1 ? "s" : ""}
-						</span>
+		<Card>
+			<CardHeader>
+				<CardTitle>Violations</CardTitle>
+			</CardHeader>
+			<CardContent>
+				{allClear ? (
+					<div className="flex items-center gap-2 text-green-600">
+						<CheckCircle2 className="w-5 h-5" />
+						<span className="font-medium">No violations</span>
 					</div>
-					{violations
-						.filter((v) => !v.conflict)
-						.map((v) => (
+				) : (
+					<div className="flex flex-col gap-2">
+						<div className="flex items-center gap-2 text-red-600">
+							<XCircle className="w-5 h-5" />
+							<span className="font-medium">
+								{totalCount} violation{totalCount !== 1 ? "s" : ""}
+							</span>
+						</div>
+						{violations
+							.filter((v) => !v.conflict)
+							.map((v) => (
+								<div
+									key={`${v.key}-${v.meal ?? "daily"}-${v.type}`}
+									className="flex items-start gap-2 p-2 rounded-md text-sm bg-red-50"
+								>
+									<AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-red-500" />
+									<span>
+										{`${constraintMeta[v.key]?.label ?? v.nutrientKey}${v.meal ? ` in ${v.meal}` : ""}: ${formatNumber(v.actual)} ${v.type === "max" ? "exceeds" : "below"} ${formatNumber(v.limit)}`}
+									</span>
+								</div>
+							))}
+						{allergyViolations.map((v) => (
 							<div
-								key={`${v.key}-${v.meal ?? "daily"}-${v.type}`}
+								key={v.foodName + v.meal + v.reason}
 								className="flex items-start gap-2 p-2 rounded-md text-sm bg-red-50"
 							>
-								<AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-red-500" />
+								<AlertTriangle className="w-4 h-4 mt-0.5 text-red-500 shrink-0" />
 								<span>
-									{`${constraintMeta[v.key]?.label ?? v.nutrientKey}${v.meal ? ` in ${v.meal}` : ""}: ${formatNumber(v.actual)} ${v.type === "max" ? "exceeds" : "below"} ${formatNumber(v.limit)}`}
+									{v.foodName}: {v.reason}
 								</span>
 							</div>
 						))}
-					{allergyViolations.map((v) => (
-						<div
-							key={v.foodName + v.meal + v.reason}
-							className="flex items-start gap-2 p-2 rounded-md text-sm bg-red-50"
-						>
-							<AlertTriangle className="w-4 h-4 mt-0.5 text-red-500 shrink-0" />
-							<span>
-								{v.foodName}: {v.reason}
-							</span>
-						</div>
-					))}
-				</div>
-			)}
-		</div>
+					</div>
+				)}
+			</CardContent>
+		</Card>
 	);
 }
